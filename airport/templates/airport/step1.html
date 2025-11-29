@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 1 — Select Route</title>
+<style>
+body {
+  background:#222;
+  color:#fff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  flex-direction:column;
+  margin:0;
+}
+
+.header {
+  width: 100%;
+  background: #000;
+  color: #FFD700;
+  text-align: center;
+  font-size: 28px;
+  font-weight: bold;
+  padding: 15px 0;
+  position: absolute;
+  top: 0;
+}
+
+.container {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  margin-top: 100px; 
+}
+
+input, button {
+  padding:10px;
+  font-size:16px;
+  margin:5px;
+  border:none;
+  border-radius:4px;
+}
+
+button {
+  background:#FFD700;
+  color:#000;
+  font-weight:bold;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="header">FLIGHTHUB</div>
+
+<div class="container">
+    <h2>Step 1: Select Route</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input name="departure" placeholder="From" required>
+        <input name="destination" placeholder="To" required>
+        <button type="submit">Next</button>
+    </form>
+</div>
+
+</body>
+</html>

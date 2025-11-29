@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLIGHTHUB — Registration</title>
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color:#333;
+  display: flex;
+  flex-direction: column;
+}
+
+
+header {
+  width: 100%;
+  background-color: #111;
+  color: #FFD700;
+  padding: 12px 0;
+  font-size: 26px;
+  font-weight: bold;
+  text-align: center;
+}
+
+
+main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  background-color: #fff;
+  padding: 20px 28px;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  width: 370px;
+}
+
+.container h2 {
+  text-align: center;
+  margin-bottom: 14px;
+  color: #333;
+  font-size: 20px;
+}
+
+.container label {
+  display: block;
+  margin-top: 6px;
+  font-weight: bold;
+  color: #333;
+  font-size: 13px;
+}
+
+.container input {
+  width: 100%;
+  padding: 6px;
+  margin-top: 3px;
+  border-radius: 4px;
+  border: 1px solid #aaa;
+  font-size: 13px;
+}
+
+.container button {
+  width: 100%;
+  margin-top: 15px;
+  padding: 8px;
+  border: none;
+  border-radius: 6px;
+  background-color: #FFD700;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.container button:hover {
+  background-color: #fff;
+}
+
+.container p {
+  text-align: center;
+  margin-top: 10px;
+  color: #333;
+  font-size: 13px;
+}
+
+.container p a {
+  color: #FFD700;
+  text-decoration: underline;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<header>FLIGHTHUB</header>
+
+<main>
+  <div class="container">
+    <h2>Registration</h2>
+  
+    <form method="post" action="{% url 'register' %}">
+      {% csrf_token %}
+
+      <label for="id_first_name">First Name</label>
+      <input type="text" id="id_first_name" name="first_name" placeholder="Ім'я" required>
+
+      <label for="id_last_name">Surname</label>
+      <input type="text" id="id_last_name" name="last_name" placeholder="Прізвище" required>
+
+      <label for="id_middle_name">Middle Name</label>
+      <input type="text" id="id_middle_name" name="middle_name" placeholder="По-батькові">
+      
+      <label for="id_username">Nickname </label>
+      <input type="text" id="id_username" name="username" placeholder="Нікнейм" required>
+
+      <label for="id_email">Email address </label>
+      <input type="email" id="id_email" name="email" placeholder="Email address" required>
+
+      <label for="id_phone">Phone Number</label>
+      <input type="text" id="id_phone" name="phone" placeholder="Телефон">
+
+      <label for="id_password1">Password</label>
+      <input type="password" id="id_password1" name="password" placeholder="Пароль" required>
+
+      <label for="id_password2">Confirm Password</label>
+      <input type="password" id="id_password2" name="password2" placeholder="Підтвердження пароля" required>
+
+      <button type="submit">SUBMIT</button>
+    </form>
+
+    {% if messages %}
+      {% for message in messages %}
+        <p style="color:red; text-align:center; font-weight: bold;">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+
+    <p>Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+  </div>
+</main>
+
+</body>
+</html>

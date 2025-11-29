@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 3 — Select Flight</title>
+<style>
+
+body {
+    background: #222;
+    color: #fff;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+}
+.header {
+    width: 100%;
+    background: #000;
+    color: #FFD700;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    padding: 20px 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+}
+.container {
+    max-width: 900px;
+    margin: 50px auto;
+    padding: 0 20px;
+}
+h2 {
+    color: #FFD700;
+    text-align: center;
+    margin-bottom: 30px;
+}
+.info {
+    text-align: center;
+    font-size: 1.1em;
+    margin-bottom: 25px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    border-radius: 10px;
+    overflow: hidden;
+}
+th, td {
+    padding: 15px 20px;
+    text-align: left;
+    border-bottom: 1px solid #444;
+}
+th {
+    background-color: #111;
+    color: #FFD700;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+td {
+    background-color: #333;
+}
+tr:hover td {
+    background-color: #2a2a2a;
+}
+.action-btn {
+    background: #FFD700;
+    color: #000;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+.action-btn:hover {
+    background: #e6c200;
+    color: #000;
+}
+
+</style>
+</head>
+<body>
+
+<div class="header">FLIGHTHUB </div>
+
+<div class="container">
+    <h2>Step 3: Select Flight</h2>
+
+    <div class="info">
+        Found flights from <strong>{{ departure }}</strong> to <strong>{{ destination }}</strong> on <strong>{{ date|date:"M d, Y" }}</strong>.
+    </div>
+
+    {% if flights %}
+    <table>
+        <thead>
+            <tr>
+                <th>Flight №</th>
+                <th>Depart</th>
+                <th>Arrive</th>
+                <th>Price (min)</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for flight in flights %}
+            <tr>
+                <td>FL-{{ flight.id }}</td>
+                <td>{{ flight.departure_time|time:"H:i" }}</td>
+                <td>{{ flight.arrival_time|time:"H:i" }}</td>
+                <td>1500 грн</td> 
+                <td>
+                    <a href="{% url 'seats1' flight_id=flight.id %}" class="action-btn">SELECT</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p style="text-align:center; margin-top: 30px; font-size: 1.2em;">No flights found for this route and date.</p>
+    {% endif %}
+</div>
+
+</body>
+</html>

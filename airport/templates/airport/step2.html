@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 2 — Select Date</title>
+<style>
+
+    
+body {
+    background:#222;
+    color:#fff;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.header {
+    width: 100%;
+    background: #000;
+    color: #FFD700;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    padding: 20px 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+}
+
+.container {
+    background:#333;
+    width:50%;
+    margin-top: 100px;
+    padding: 40px;
+    border-radius: 12px;
+    text-align:center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+}
+
+h2 {
+    margin-bottom: 30px;
+    color: #ffffff;
+    font-size: 26px;
+}
+
+input[type="date"] {
+    width: 70%;
+    padding: 12px;
+    font-size: 18px;
+    border-radius: 6px;
+    border:none;
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 12px 30px;
+    font-size: 18px;
+    font-weight: bold;
+    color:#000;
+    background-color:#FFD700;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button:hover {
+    background-color:#ffffff;
+}
+</style>
+</head>
+<body>
+
+<div class="header">FLIGHTHUB </div>
+
+<div class="container">
+    <h2>Step 2 — Select Date</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <input type="date" name="date" id="flightDate" required>
+        <br>
+        <button type="submit">Next</button>
+    </form>
+</div>
+
+<script>
+
+const today = new Date();
+const yyyy = today.getFullYear();
+let mm = today.getMonth() + 1;
+let dd = today.getDate();
+if(mm < 10) mm = '0' + mm;
+if(dd < 10) dd = '0' + dd;
+
+const minDate = yyyy + '-' + mm + '-' + dd;
+document.getElementById('flightDate').setAttribute('min', minDate);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seat Selection — FLIGHTHUB</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #222;
+    color: #fff;
+}
+.header {
+    width: 100%;
+    background: #000;
+    color: #FFD700;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.header h1 { margin: 0; }
+.header button {
+    background: #FFD700;
+    color: #000;
+    border: none;
+    padding: 10px 20px;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+.title { font-size: 26px; 
+    color: #FFD700; 
+    margin-bottom: 15px; 
+    text-align: center; }
+
+.legend {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin-bottom: 20px;
+}
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.legend-item span {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    display: inline-block;
+}
+.free-box { background-color: #2ecc71; }
+.reserved-box { background-color: #ffcc33; }
+.occupied-box { background-color: #ff4d4d; }
+#ticketClass { display: block; margin: 0 auto 20px; padding: 7px 10px; border-radius: 5px; font-size: 16px; }
+.seat-map {
+    display: grid;
+    grid-template-columns: repeat(6, 70px);
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+.seat {
+    padding: 15px;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    user-select: none;
+}
+.seat.free { background-color: #2ecc71; }
+.seat.reserved { background-color: #ffcc33; color: black; }
+.seat.occupied { background-color: #ff4d4d; cursor: not-allowed; }
+.seat.selected { background-color: #3498db; }
+.bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 500px;
+    margin: 0 auto 20px auto;
+}
+.price { font-size: 22px; 
+    color: #FFD700; 
+    font-weight: bold; }
+
+.buy-btn, .download-btn, .home-btn {
+    background-color: #FFD700;
+    color: #000;
+    font-weight: bold;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-left: 10px;
+}
+.download-btn { margin-left: 0; }
+.button-row { display: flex;
+ justify-content: center; 
+ gap: 15px; 
+ margin-top: 15px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>FLIGHTHUB</h1>
+        <a href="{% url 'home' %}" class="top-buttons home-btn">HOME</a>
+</div>
+
+<div class="container">
+    <div class="title">Select Your Seats — FL-{{ flight.id }}</div>
+
+    <div class="legend">
+        <div class="legend-item"><span class="free-box"></span>Free</div>
+        <div class="legend-item"><span class="reserved-box"></span>Reserved</div>
+        <div class="legend-item"><span class="occupied-box"></span>Occupied</div>
+    </div>
+
+    <select id="ticketClass">
+        <option value="Standard">Standard</option>
+        <option value="Business">Business</option>
+        <option value="Business++">Business++</option>
+    </select>
+
+    <div class="seat-map" id="seatMap"></div>
+
+    <div class="bottom-row">
+        <div class="price" id="seatPrice">Price: 0 грн</div>
+                <form method="post" action="{% url 'seats1' flight_id=flight.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="flight_id" value="{{ flight.id }}">
+            <input type="hidden" name="flight_date" value="{{ flight.date|date:"M. d, Y" }}"> 
+            <input type="hidden" name="seat" id="selectedSeat" value="A1">
+            <input type="hidden" name="price" id="ticket_price" value="1500">
+            <input type="hidden" name="class" id="ticket_class" value="Standart">
+            <button type="submit" class="buy-btn">BUY</button>
+        </form>
+    </div>
+</div>
+
+<script>
+const seatsData = [];
+const rows = 15;
+const cols = 6;
+const flightDistance = 500;
+const basePricePerKm = 10;
+
+for(let r=1; r<=rows; r++){
+    for(let c=1; c<=cols; c++){
+        const label = String.fromCharCode(64+r) + c;
+        let cls = "";
+        if(r <= 5) cls = "Business";
+        else if(r <= 10) cls = "Standard";
+        else cls = "Business++";
+
+        let status = "free";
+        const rnd = Math.random();
+        if(rnd < 0.1) status = "occupied";
+        else if(rnd < 0.2) status = "reserved";
+
+        seatsData.push({label, status, cls});
+    }
+}
+
+function calculatePrice(selectedClass){
+    let price = flightDistance * basePricePerKm;
+    if(selectedClass === "Business") price = Math.round(price * 1.5);
+    if(selectedClass === "Business++") price *= 2;
+    return price;
+}
+
+function renderSeats(selectedClass){
+    const seatMap = document.getElementById('seatMap');
+    seatMap.innerHTML = "";
+    document.getElementById("seatPrice").innerText = "Price: 0 грн";
+
+    seatsData.forEach(seat => {
+        if(seat.cls !== selectedClass) return;
+
+        const div = document.createElement("div");
+        div.classList.add("seat", seat.status);
+        div.innerText = seat.label;
+
+        if(seat.status === "free"){
+            div.addEventListener("click", () => {
+                document.querySelectorAll(".seat").forEach(s => s.classList.remove("selected"));
+                div.classList.add("selected");
+                document.getElementById("selectedSeat").value = seat.label;
+                document.getElementById("ticket_class").value = selectedClass;
+
+                const price = calculatePrice(selectedClass);
+                document.getElementById("seatPrice").innerText = "Price: " + price + " грн";
+                document.getElementById("ticket_price").value = price;
+            });
+        }
+
+        seatMap.appendChild(div);
+    });
+}
+
+renderSeats("Standard");
+
+document.getElementById("ticketClass").addEventListener("change", e => {
+    renderSeats(e.target.value);
+});
+
+function downloadTicket() {
+    const ticketContent = document.querySelector('.container').innerHTML;
+    const blob = new Blob([ticketContent], { type: "text/html;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "ticket_FL-{{ flight.id }}.html";
+    link.click();
+}
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlightHub — Boarding Pass</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #222;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+header {
+    width: 100%;
+    background-color: #111;
+    color: #FFD700;
+    font-size: 1.8em;
+    font-weight: bold;
+    text-align: center;
+    padding: 20px 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+}
+
+.header-content { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    width: 100%; 
+    max-width: 800px;
+    margin: 0 auto; 
+    padding: 0 20px;
+}
+.home-link {
+    text-decoration: none; 
+    padding: 8px 15px; 
+    background: #FFD700; 
+    color: #000; 
+    font-weight: bold; 
+    border-radius: 4px; 
+    font-size: 0.8em;
+    transition: background 0.3s;
+}
+.home-link:hover {
+    background: #cc0000;
+}
+
+.container-ticket {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 40px;
+}
+.boarding-pass { 
+    width: 800px; 
+    height: 300px; 
+    background-color:#fff; 
+    border: 1px solid #ccc; 
+    border-radius: 12px; 
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15); 
+    display: flex; 
+    position: relative; 
+    overflow: hidden; 
+    margin-bottom: 20px;
+}
+.red-strip { 
+    position: absolute; 
+    top: 0; 
+    left: 0; 
+    right: 0; 
+    height: 50px; 
+    background-color: #000; 
+    border-top-left-radius: 12px; 
+    border-top-right-radius: 12px; 
+    color: #FFD700; 
+    padding: 0 20px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    font-size: 1.2em; 
+    font-weight: bold; 
+    z-index: 1; 
+}
+.content { 
+    padding-top: 50px; 
+    display: flex; 
+    width: 100%; 
+}
+.main-section { 
+    width: 580px; 
+    padding: 20px; 
+}
+.stub-section { 
+    width: 220px; 
+    padding: 20px 20px 20px 35px; 
+}
+.data-grid { 
+    display: flex; 
+    flex-wrap: wrap; 
+    margin-top: 15px; 
+}
+.data-item { 
+    width: 30%; 
+    margin-bottom: 20px; 
+}
+.data-item.full-width { 
+    width: 100%; 
+}
+.label { 
+    font-size: 0.75em; 
+    color: #888; 
+    text-transform: uppercase; 
+    letter-spacing: 0.5px; 
+    margin-bottom: 3px; 
+}
+.value { 
+    font-size: 1.2em; 
+    font-weight: bold; 
+    color: #333; 
+}
+.value.highlight { 
+    color: #D62828; 
+    font-size: 1.6em; 
+}
+.route-info { 
+    font-size: 1.2em; 
+    font-weight: bold; 
+    color: #333; 
+}
+.download-btn {
+    padding: 10px 25px;
+    font-size: 1em;
+    background-color: #FFD700;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 40px;
+}
+.download-btn:hover {
+    background-color: #e6c200;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <span class="logo" style="color: #FFD700; font-size: 1.2em;">FLIGHTHUB</span>
+        <a href="{% url 'home' %}" class="home-link">HOME</a>
+    </div>
+</header>
+
+<div class="container-ticket">
+    {% if tickets %}
+        {% with ticket=tickets.0 %}
+        <div id="ticket-{{ ticket.id }}" class="boarding-pass">
+            <div class="red-strip">
+                <span class="logo">FLIGHTHUB</span>
+                <span>HAVE A PLEASANT FLIGHT!</span>
+                <span>BOARDING PASS</span>
+            </div>
+
+            <div class="content">
+                <div class="main-section">
+                    <div class="data-grid">
+                        <div class="data-item" style="width: 40%;">
+                            <div class="label">Passenger</div>
+                            <div class="value">{{ ticket.user.username }}</div>
+                        </div>
+                        <div class="data-item" style="width: 20%; margin-left: 10px;">
+                            <div class="label">Class</div>
+                            <div class="value">{{ ticket.seat_class|upper }}</div>
+                        </div>
+                        <div class="data-item" style="width: 25%; margin-left: 60px;">
+                            <div class="label">Seats</div>
+                            <div class="value highlight" style="font-size: 1.8em;">{{ ticket.seat_number }}</div>
+                        </div>
+                        <div class="data-item full-width" style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div class="label">From/To</div>
+                                <div class="route-info">{{ ticket.flight.departure }} → {{ ticket.flight.destination }}</div>
+                            </div>
+                            <div class="data-item" style="width: 57%;">
+                                <div class="label">Flight№</div>
+                                <div class="value">FL-{{ ticket.flight.id }}</div> 
+                            </div>
+                        </div>
+                        <div class="data-item" style="width: 25%;">
+                            <div class="label">Departure time</div>
+                            <div class="value">{{ ticket.flight.departure_time|time:"H:i" }}</div>
+                        </div>
+                        <div class="data-item" style="width: 25%;">
+                            <div class="label">Arrival time</div>
+                            <div class="value">{{ ticket.flight.arrival_time|time:"H:i" }}</div>
+                        </div>
+                        <div class="data-item" style="width: 25%;">
+                            <div class="label">Duration</div>
+                            <div class="value">{{ ticket.duration }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stub-section">
+                    <div class="data-item full-width" style="margin-top: 15px;">
+                        <div class="value highlight" style="font-size: 2.0em;">GATE</div>
+                        <div class="value highlight" style="font-size: 3.0em;">{{ ticket.flight.gate }}</div>
+                    </div>
+                    <div class="data-item full-width" style="margin-top: 40px;">
+                        <div class="label" style="font-size: 1em; color: #D62828;">BOARDING TIME</div>
+                        <div class="value highlight" style="font-size: 3.0em;">{{ ticket.boarding_time }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="download-btn" onclick="downloadPDF('ticket-{{ ticket.id }}', 'FL-{{ ticket.flight.id }}')">DOWNLOAD</button>
+        {% endwith %}
+    {% else %}
+        <p style="color:#fff;">No tickets purchased yet.</p>
+    {% endif %}
+</div>
+
+<script>
+function downloadPDF(ticketId, fileName) {
+    const { jsPDF } = window.jspdf;
+    const ticket = document.getElementById(ticketId);
+    if (!ticket) {
+        console.error("Ticket element not found:", ticketId);
+        return;
+    }
+
+    const doc = new jsPDF({
+        orientation: "landscape",
+        unit: "px",
+        format: [820, 400]
+    });
+    
+    html2canvas(ticket).then(canvas => {
+        const imgData = canvas.toDataURL("image/png");
+        doc.addImage(imgData, "PNG", 10, 10, 800, 300);
+        doc.save(fileName ? fileName + "_Boarding_Pass.pdf" : "boarding_pass.pdf");
+    });
+}
+</script>
+
+</body>
+</html>

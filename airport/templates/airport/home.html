@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FLIGHTHUB — Home</title>
+<style>
+
+html, body { 
+    height: 100%; 
+    margin: 0; 
+}
+body { 
+    display: flex; 
+    flex-direction: column; 
+    background: #222; 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    color: #fff; 
+    overflow: hidden; 
+}
+
+header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 15px 40px; 
+    background: #111; 
+    position: relative; 
+}
+
+.logo-and-actions { 
+    display: flex; 
+    align-items: center; 
+    gap: 20px; 
+}
+
+.logo { 
+    font-size: 28px; 
+    font-weight: bold; 
+    color: #FFD700; 
+}
+
+/* ==== Шапкові кнопки однаковий шрифт ==== */
+header .top-buttons button,
+header .nav-contact {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.top-buttons button { 
+    margin-left: 10px; 
+    padding: 6px 12px; 
+    border-radius: 4px; 
+    border: none; 
+    cursor: pointer; 
+    background: #FFD700; 
+    color: #000; 
+}
+
+nav.main-nav { 
+    display: flex; 
+    justify-content: flex-end;
+    align-items: center; 
+    gap: 10px; 
+}
+
+nav.main-nav a, nav.main-nav button { 
+    text-decoration: none; 
+    font-weight: 600; 
+    padding: 6px 10px; 
+    border-radius: 4px; 
+    color: #FFD700; 
+    background: #111; 
+    border: none;
+    cursor: pointer;
+}
+
+nav.main-nav a.login { 
+    background: #FF0000;
+    color: #000; 
+}
+
+nav.main-nav a.register { 
+    background: #FFD700; 
+    color: #000; 
+}
+
+.nav-ticket { 
+    display: inline-block; 
+    position: relative; 
+    color: #FFD700; 
+    font-weight: 600; 
+    text-decoration: none; 
+    margin-right: 10px; 
+}
+
+.nav-ticket span.count { 
+    background: red; 
+    color: #fff; 
+    font-size: 0.7em; 
+    padding: 1px 4px;
+    border-radius: 50%; 
+    display: block; 
+    position: absolute; 
+    top: -3px; 
+    right: -7px; 
+    line-height: 1; 
+    min-width: 14px; 
+    text-align: center; 
+}
+
+.nav-contact {
+    display: inline-block;
+    position: relative;
+    color: #FFD700;
+    font-weight: 600;
+    text-decoration: none;
+    margin-right: 10px;
+    background: #111;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+main { 
+    flex: 1;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 20px; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+}
+
+h1 { 
+    color: #FFD700; 
+    text-transform: uppercase; 
+    margin: 6px 0 20px 0; 
+    text-align: center; 
+}
+
+.search-panel { 
+    margin-bottom: 20px;
+    display: flex; 
+    gap: 10px; 
+    flex-wrap: wrap; 
+    justify-content: center; 
+}
+
+.search-panel input, .search-panel button { 
+    padding: 6px 10px; 
+    font-size: 14px; 
+    border-radius: 4px; 
+    border: none; 
+}
+
+.search-panel button { 
+    background: #FFD700; 
+    color: #000; 
+    cursor: pointer; 
+    font-weight: 600; 
+}
+
+.board { 
+    background: #333; 
+    width: 100%; 
+    border-collapse: collapse; 
+    table-layout: auto; 
+    margin: 0 auto 20px auto; 
+}
+
+.board thead th, .board tbody td { 
+    padding: 8px; 
+    font-size: 14px; 
+    text-align: center; 
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    color: #fff; 
+}
+
+.board thead th { color: #FFD700; }
+
+.board th:nth-child(2), .board td:nth-child(2), 
+.board th:nth-child(7), .board td:nth-child(7) { 
+    width: 120px; 
+    white-space: normal; 
+}
+
+.status.delayed { color: #ffc107; }
+.status.cancelled { color: #dc3545; }
+.status.boarding { color: #28a745; }
+
+footer { 
+    background: #111; 
+    color: #FFD700; 
+    text-align: center; 
+    padding: 20px; 
+    font-size: 14px; 
+    position: fixed; 
+    bottom: 0; 
+    left: 0; 
+    width: 100%; 
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo-and-actions">
+        <div class="logo">FLIGHTHUB</div>
+        <div class="top-buttons">
+            <button type="button" 
+                    data-url="{% url 'buy_step1' %}" 
+                    onclick="handleAction(this)">BUY TICKET</button>
+            <button type="button" 
+                    onclick="handleAction(this, true)">SEARCH FLIGHT</button>
+        </div>
+    </div>
+
+    <nav class="main-nav" id="main-nav">
+        {% if user.is_authenticated %}
+            <button class="nav-contact" onclick="toggleContactBox()">Contact</button>
+            <a href="{% url 'my_tickets' %}" class="nav-ticket">MY Tickets</a>
+            <span style="color:#FFD700;">{{ user.username }}</span>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">LOGIN</a>
+            <a href="{% url 'register' %}" class="register">REGISTRATION</a>
+        {% endif %}
+    </nav>
+</header>
+
+<div id="contact-box" style="
+    display:none;
+    position: absolute;
+    top: 60px;
+    right: 20px;
+    background:#FFD700;
+    color:#000;
+    padding:10px 20px;
+    border-radius:6px;
+    box-shadow:0 4px 8px rgba(0,0,0,0.2);
+    z-index:1000;
+    font-weight:600;
+">
+    Email: info@flighthub.com<br>
+    Phone: +380123456789
+</div>
+
+<main>
+    <h1>CURRENT FLIGHTS</h1>
+
+    <form class="search-panel" id="search-panel" style="display:none;" method="get" action="{% url 'search_flight' %}">
+        <input name="departure" placeholder="From">
+        <input name="destination" placeholder="To">
+        <input type="date" name="date" id="date">
+        <button type="submit">SEARCH</button>
+    </form>
+
+    <table class="board">
+        <thead>
+            <tr>
+                <th>FLIGHT</th>
+                <th>ROUTE</th>
+                <th>DEPART</th>
+                <th>ARRIVE</th>
+                <th>DURATION</th>
+                <th>GATE</th>
+                <th>DATE</th>
+                <th>STATUS</th>
+                <th>ACTION</th>
+            </tr>
+        </thead>
+        <tbody id="flights-body">
+            {% for flight in flights %}
+            <tr>
+                <td>FL-{{ flight.id }}</td>
+                <td>{{ flight.departure }} → {{ flight.destination }}</td>
+                <td>{{ flight.departure_time|time:"H:i" }}</td>
+                <td>{{ flight.arrival_time|time:"H:i" }}</td>
+                <td>{{ flight.duration }}</td>
+                <td>{{ flight.gate }}</td>
+                <td>{{ flight.date }}</td>
+                <td class="status {{ flight.status|lower }}">{{ flight.status|title }}</td>
+                <td>
+                    <button type="button" 
+                            data-url="{% url 'seats1' flight_id=flight.id %}" 
+                            onclick="handleAction(this)" 
+                            style="padding: 4px 8px; background: #FFD700; color: #000; font-weight: 600;">
+                        GO
+                    </button>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" style="color:#FFD700; font-weight:bold;">No current flights found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</main>
+
+<footer>
+    Contacts | Subscription | Social Media | 2025
+</footer>
+
+<script>
+const isUserAuthenticated = {{ user.is_authenticated|yesno:"true,false" }};
+const loginUrl = "{% url 'login' %}";
+
+function handleAction(element, isSearch = false) {
+    if (!isUserAuthenticated) {
+        window.location.href = loginUrl;
+    } else {
+        if (isSearch) {
+            toggleSearch();
+        } else {
+            const actionUrl = element.getAttribute('data-url');
+            if (actionUrl) {
+                window.location.href = actionUrl;
+            }
+        }
+    }
+}
+
+const todayStr = new Date().toISOString().split("T")[0];
+document.getElementById("date").min = todayStr;
+
+function toggleSearch() {
+    const panel = document.getElementById("search-panel");
+    panel.style.display = panel.style.display==="none"?"flex":"none";
+}
+
+function toggleContactBox() {
+    const box = document.getElementById('contact-box');
+    if (box.style.display === "none") {
+        box.style.display = "block";
+    } else {
+        box.style.display = "none";
+    }
+}
+</script>
+
+</body>
+</html>
